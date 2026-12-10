@@ -1,0 +1,24 @@
+workflows:
+  ios-unsigned-workflow:
+    name: Build E-task Unsigned IPA
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build unsigned IPA
+        script: |
+          cd src
+          xcodebuild -project E-task.xcodeproj \
+            -scheme E-task \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/E-task.xcarchive \
+            archive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+          mkdir -p Payload
+          cp -r build/E-task.xcarchive/Products/Applications/E-task.app Payload/
+          zip -r ../E-task.ipa Payload
+    artifacts:
+      - E-task.ipa
