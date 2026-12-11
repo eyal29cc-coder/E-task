@@ -7,6 +7,7 @@ workflows:
     scripts:
       - name: Build unsigned IPA
         script: |
+          set -e
           cd src
           xcodebuild -project E-task.xcodeproj \
             -scheme E-task \
@@ -18,7 +19,7 @@ workflows:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
           mkdir -p Payload
-          cp -r build/E-task.xcarchive/Products/Applications/E-task.app Payload/
+          cp -r build/E-task.xcarchive/Products/Applications/*.app Payload/
           zip -r ../E-task.ipa Payload
     artifacts:
       - E-task.ipa
