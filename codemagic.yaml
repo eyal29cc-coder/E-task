@@ -9,17 +9,21 @@ workflows:
         script: |
           set -e
           cd src
-          xcodebuild -project E-task.xcodeproj \
-            -scheme E-task \
+          PROJ=$(ls -d *.xcodeproj | head -n 1)
+          SCHEME=$(xcodebuild -list -project "$PROJ" | awk '/Schemes:/{getline; print; exit}' | xargs)
+          echo "Building Project: $PROJ | Scheme: $SCHEME"
+          xcodebuild -project "$PROJ" \
+            -scheme "$SCHEME" \
             -configuration Release \
             -sdk iphoneos \
-            -archivePath build/E-task.xcarchive \
+            -archivePath build/app.xcarchive \
             archive \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_ENTITLEMENTS=""
           mkdir -p Payload
-          cp -r build/E-task.xcarchive/Products/Applications/*.app Payload/
+          cp -r build/app.xcarchive/Products/Applications/*.app Payload/
           zip -r ../E-task.ipa Payload
     artifacts:
       - E-task.ipa
