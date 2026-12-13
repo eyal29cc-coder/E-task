@@ -4,26 +4,29 @@ workflows:
     max_build_duration: 60
     environment:
       xcode: latest
+      cocoapods: default
     scripts:
-      - name: Build unsigned IPA
+      - name: Install CocoaPods & Build unsigned IPA
         script: |
           set -e
           cd src
-          PROJ=$(ls -d *.xcodeproj | head -n 1)
-          SCHEME=$(xcodebuild -list -project "$PROJ" | awk '/Schemes:/{getline; print; exit}' | xargs)
-          echo "Building Project: $PROJ | Scheme: $SCHEME"
-          xcodebuild -project "$PROJ" \
+          pod install
+          WS=$(ls -d *.xcworkspace | head -n 1)
+          SCHEME=$(xcodebuild -list -workspace "$WS" | awk '/Schemes:/{getline; print; exit}' | xargs)
+          echo "Building Workspace: $WS | Scheme: $SCHEME"
+          xcodebuild -workspace "$WS" \
             -scheme "$SCHEME" \
             -configuration Release \
             -sdk iphoneos \
-            -archivePath build/app.xcarchive \
-            archive \
+            -derivedDataPath build \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_ENTITLEMENTS=""
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            build
           mkdir -p Payload
-          cp -r build/app.xcarchive/Products/Applications/*.app Payload/
+          cp -r build/Build/Products/Release-iphoneos/*.app Payload/
           zip -r ../E-task.ipa Payload
     artifacts:
       - E-task.ipa
